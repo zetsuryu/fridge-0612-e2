@@ -226,11 +226,16 @@ def draw():
 
     # --- Hero pickle: one silhouette, bulging both sides of the neck -
     # (y, half-width, centre-x) profile, top to bottom.
+    # Pinched waist (half-width 68) exactly at the narrow rim (y~502),
+    # bulging hard just above (140) and below (150) it; the whole pickle
+    # leans left at the top, against the jar's tilt.
     profile = [
-        (118, 6, 478), (140, 78, 480), (180, 128, 483), (240, 152, 487),
-        (320, 158, 491), (400, 146, 495), (452, 112, 499), (488, 80, 502),
-        (524, 88, 505), (580, 132, 508), (670, 148, 510), (760, 128, 512),
-        (826, 78, 513), (856, 8, 513),
+        (112, 6, 462), (136, 80, 464), (178, 130, 468), (240, 154, 474),
+        (320, 160, 481), (392, 154, 487), (424, 146, 491), (452, 118, 495),
+        (478, 82, 499), (498, 68, 501), (512, 68, 502), (532, 88, 504),
+        (560, 128, 507), (610, 144, 510), (690, 140, 512), (770, 116, 513),
+        (826, 72, 514), (852, 32, 514),
+        (862, 8, 514),
     ]
     # Smooth the profile with a Catmull-Rom-ish pass.
     smooth = []
@@ -260,47 +265,83 @@ def draw():
     c.polygon(shine, hx("#b9e784"), alpha=0.32)
     c.polyline(body, 11, hx("#1e4d14"), close=True)
     # Pickle bumps.
-    for bx, by, br in [(392, 210, 13), (592, 196, 12), (606, 330, 14),
-                       (378, 356, 12), (420, 452, 11), (586, 448, 11),
+    for bx, by, br in [(380, 210, 13), (580, 196, 12), (594, 330, 14),
+                       (366, 356, 12), (574, 448, 11),
                        (404, 640, 13), (618, 700, 12), (470, 790, 12)]:
         c.ellipse(bx, by, br, br * 0.8, hx("#8fd14f"))
         c.ellipse(bx - 3, by - 3, br * 0.45, br * 0.35, hx("#d6f2a8"))
 
     # --- Jar glass + brine over the lower body -------------------------
-    # Brine tint inside the jar body.
-    c.rounded_rect(252, 536, 772, 888, 48, hx("#d7e35c"), alpha=0.30)
-    c.rounded_rect(252, 536, 772, 888, 48, hx("#f2f7b0"), alpha=0.10)
-    c.polygon([(252, 640), (300, 566), (398, 512), (626, 512), (724, 566),
-               (772, 640)], hx("#d7e35c"), alpha=0.22)
+    # The jar tilts a few degrees against the lid's flight: its mouth,
+    # shoulders and label all slope down to the right.
+    # Brine tint inside the jar body (kept light so the lower body stays
+    # pickle-green, not a pale apron).
+    c.rounded_rect(252, 536, 772, 888, 48, hx("#d7e35c"), alpha=0.16)
+    c.rounded_rect(252, 536, 772, 888, 48, hx("#f2f7b0"), alpha=0.05)
+    c.polygon([(252, 640), (300, 566), (433, 520), (577, 534), (724, 572),
+               (772, 640)], hx("#d7e35c"), alpha=0.07)
+    # Restore the lower body's own green over the brine tint, so it reads
+    # as the same pickle bulging below the pinch.
+    lower_fill = [(cx - hw, y) for y, hw, cx in smooth if y > 500]
+    lower_fill += [(cx + hw, y) for y, hw, cx in reversed(smooth) if y > 500]
+    c.polygon(lower_fill, hx("#5da832"), alpha=0.82)
+    lower_shade = [(cx + hw * 0.35, y) for y, hw, cx in smooth if y > 500]
+    lower_shade += [(cx + hw, y) for y, hw, cx in reversed(smooth) if y > 500]
+    c.polygon(lower_shade, hx("#2f6218"), alpha=0.30)
     # Roommates, squished against the glass, watching the escape.
-    small_pickle(334, 722, -0.08, 1)
-    small_pickle(690, 722, 0.08, -1)
+    small_pickle(334, 716, -0.14, 1)
+    small_pickle(690, 728, 0.05, -1)
     # Bubbles rising in the brine.
     for bx, by, br in [(292, 836, 12), (734, 836, 12),
                        (430, 852, 10), (596, 852, 9)]:
         c.ellipse(bx, by, br, br, hx("#ffffff"), alpha=0.35)
-    # Jar shoulders + neck.
-    c.polygon([(252, 650), (300, 566), (398, 512), (626, 512), (724, 566),
-               (772, 650)], hx("#cfeef5"), alpha=0.16)
-    c.rect(398, 470, 626, 536, hx("#cfeef5"), alpha=0.16)
+    # Jar shoulders + narrow neck (mouth only 144 wide, tilted).
+    c.polygon([(252, 652), (304, 574), (433, 533), (577, 547), (720, 580),
+               (772, 652)], hx("#cfeef5"), alpha=0.16)
+    c.polygon([(433, 495), (577, 509), (577, 547), (433, 533)],
+              hx("#cfeef5"), alpha=0.16)
     # Glass outline.
-    jar_outline = [(398, 478), (398, 512), (324, 552), (268, 612),
+    jar_outline = [(433, 495), (433, 533), (330, 562), (268, 616),
                    (252, 680), (252, 820), (276, 868), (324, 888),
                    (700, 888), (748, 868), (772, 820), (772, 680),
-                   (756, 612), (700, 552), (626, 512), (626, 478)]
+                   (756, 616), (700, 566), (577, 547), (577, 509)]
     c.polyline(jar_outline, 13, hx("#bfe6ef"))
     c.polyline(jar_outline, 5, hx("#eafcff"))
-    # Rim the pickle is squeezing through, seated on the jar shoulders:
-    # back edge, pinch creases at the waist sides, then the front lip.
-    c.arc(512, 506, 112, 26, math.pi, math.tau, 13, hx("#9fc9d6"))
+    # Narrow rim the pickle is wedged in, tilted with the jar: back edge,
+    # pinch creases where the waist is squeezed, then the front lip.
+    rim_cx, rim_cy, rim_rx, rim_ry, rim_tilt = 505, 502, 74, 24, 0.09
+
+    def rim_pts(a0, a1):
+        pts = []
+        for i in range(25):
+            a = a0 + (a1 - a0) * i / 24
+            x, y = math.cos(a) * rim_rx, math.sin(a) * rim_ry
+            pts.append((rim_cx + x * math.cos(rim_tilt) - y * math.sin(rim_tilt),
+                        rim_cy + x * math.sin(rim_tilt) + y * math.cos(rim_tilt)))
+        return pts
+
+    c.polyline(rim_pts(math.pi, math.tau), 13, hx("#9fc9d6"))
+    # Squeeze folds: creases above and below the pinch on both sides.
     for s in (-1, 1):
-        c.arc(504 + s * 62, 488, 30, 14,
-              math.pi * (0.1 if s < 0 else 0.55),
-              math.pi * (0.45 if s < 0 else 0.9), 7, hx("#2f6218"))
-    c.arc(512, 506, 112, 26, 0, math.pi, 15, hx("#dff6fb"))
-    c.arc(512, 506, 112, 26, 0, math.pi, 6, hx("#ffffff"))
+        c.arc(502 + s * 44, 472, 24, 12,
+              math.pi * (0.05 if s < 0 else 0.6),
+              math.pi * (0.4 if s < 0 else 0.95), 8, hx("#2f6218"))
+        c.arc(504 + s * 50, 538, 28, 13,
+              math.pi * (1.05 if s < 0 else 1.6),
+              math.pi * (1.4 if s < 0 else 1.95), 8, hx("#2f6218"))
+    c.polyline(rim_pts(0, math.pi), 16, hx("#dff6fb"))
+    # Re-trace the concave waist silhouette over the glass, so the pinch
+    # itself is the darkest, clearest line in the middle of the image.
     for s in (-1, 1):
-        c.ellipse(512 + s * 112, 506, 14, 14, hx("#dff6fb"))
+        for y_lo, y_hi in ((438, 500), (528, 574)):
+            waist = [(cx + s * hw, y) for y, hw, cx in smooth
+                     if y_lo < y < y_hi]
+            c.polyline(waist, 11, hx("#1e4d14"))
+    c.polyline(rim_pts(0, math.pi), 6, hx("#ffffff"))
+    for s in (-1, 1):
+        ex = rim_cx + s * rim_rx * math.cos(rim_tilt)
+        ey = rim_cy + s * rim_rx * math.sin(rim_tilt)
+        c.ellipse(ex, ey, 13, 13, hx("#dff6fb"))
     # Redraw the lower body's outline over the brine tint.
     lower = [(cx - hw, y) for y, hw, cx in smooth if y > 520]
     lower += [(cx + hw, y) for y, hw, cx in reversed(smooth) if y > 520]
@@ -308,37 +349,38 @@ def draw():
     # Long glass highlight.
     c.rounded_rect(282, 620, 312, 846, 15, hx("#ffffff"), alpha=0.28)
     c.rounded_rect(716, 640, 734, 820, 9, hx("#ffffff"), alpha=0.18)
-    # Blank cream label with a pickle icon (no text).
-    c.rounded_rect(420, 726, 604, 842, 16, hx("#f7ecc8"))
-    c.rounded_rect(420, 726, 604, 842, 16, hx("#d9c48d"), alpha=0.0)
-    c.polyline([(420, 742), (420, 826), (436, 842), (588, 842),
-                (604, 826), (604, 742), (588, 726), (436, 726)],
-               6, hx("#c9a95e"), close=True)
-    c.ellipse(512, 784, 30, 44, hx("#5da832"), rot=0.35)
-    c.ellipse(502, 766, 9, 20, hx("#b9e784"), rot=0.35)
+    # Blank cream label with a pickle icon (no text), skewed with the jar.
+    label = [(436, 720), (588, 732), (604, 748), (604, 830), (588, 846),
+             (436, 834), (420, 818), (420, 736)]
+    c.polygon(label, hx("#f7ecc8"))
+    c.polyline(label, 6, hx("#c9a95e"), close=True)
+    c.ellipse(512, 784, 30, 44, hx("#5da832"), rot=0.45)
+    c.ellipse(502, 766, 9, 20, hx("#b9e784"), rot=0.45)
 
     # --- Arms braced on the rim, pushing -------------------------------
     for s in (-1, 1):
-        shoulder = (512 + s * 122, 420)
-        elbow = (512 + s * 212, 466)
-        hand = (512 + s * 134, 514)
+        shoulder = (490 + s * 118, 420)
+        elbow = (495 + s * 208, 466)
+        # Hands brace on the jar shoulders just outside the rim ends, so
+        # they never cover the pinched waist itself.
+        hand = (402, 512) if s < 0 else (608, 526)
         c.polyline([shoulder, elbow, hand], 42, hx("#1e4d14"))
         c.polyline([shoulder, elbow, hand], 30, hx("#5da832"))
-        # Mitten hand wrapped over the rim end, three finger bumps.
-        c.ellipse(hand[0], hand[1], 38, 30, hx("#1e4d14"))
-        c.ellipse(hand[0], hand[1] - 3, 33, 25, hx("#5da832"))
+        # Mitten hand pressed on the shoulder, three finger bumps.
+        c.ellipse(hand[0], hand[1], 34, 28, hx("#1e4d14"))
+        c.ellipse(hand[0], hand[1] - 3, 29, 23, hx("#5da832"))
         for f in (-1, 0, 1):
-            fx = hand[0] + f * 24
+            fx = hand[0] + f * 21
             c.ellipse(fx, hand[1] + 16, 14, 17, hx("#5da832"))
             c.arc(fx, hand[1] + 16, 14, 17, 0, math.pi, 5, hx("#1e4d14"))
 
     # --- Face: maximum strain ------------------------------------------
     # Puffed cheeks.
-    c.ellipse(400, 374, 36, 29, hx("#ef8f7d"), alpha=0.72)
-    c.ellipse(594, 374, 36, 29, hx("#ef8f7d"), alpha=0.72)
+    c.ellipse(387, 374, 36, 29, hx("#ef8f7d"), alpha=0.72)
+    c.ellipse(581, 374, 36, 29, hx("#ef8f7d"), alpha=0.72)
     # Bulging eyes, pupils straining up toward freedom.
     for s in (-1, 1):
-        ex = 497 + s * 66
+        ex = 484 + s * 66
         c.ellipse(ex, 262, 47, 58, hx("#1e4d14"))
         c.ellipse(ex, 262, 42, 53, hx("#ffffff"))
         c.ellipse(ex + s * 4, 240, 19, 23, hx("#14240e"))
@@ -346,15 +388,15 @@ def draw():
         # Eyebrow slammed down toward the middle.
         c.thick_line((ex + s * 54, 182), (ex - s * 42, 212), 20, hx("#1e4d14"))
     # Forehead strain creases.
-    c.arc(497, 176, 62, 30, math.pi * 1.15, math.pi * 1.85, 8, hx("#2f6218"))
+    c.arc(484, 176, 62, 30, math.pi * 1.15, math.pi * 1.85, 8, hx("#2f6218"))
     # Gritted teeth.
-    c.rounded_rect(428, 348, 566, 416, 26, hx("#14240e"))
-    c.rounded_rect(436, 356, 558, 408, 20, hx("#ffffff"))
-    for tx in (476, 518):
+    c.rounded_rect(415, 348, 553, 416, 26, hx("#14240e"))
+    c.rounded_rect(423, 356, 545, 408, 20, hx("#ffffff"))
+    for tx in (463, 505):
         c.rect(tx - 3, 358, tx + 3, 406, hx("#14240e"))
-    c.rect(438, 379, 556, 385, hx("#14240e"))
+    c.rect(425, 379, 543, 385, hx("#14240e"))
     # Chin wobble line.
-    c.arc(497, 420, 46, 22, math.pi * 0.15, math.pi * 0.85, 7, hx("#2f6218"))
+    c.arc(484, 420, 46, 22, math.pi * 0.15, math.pi * 0.85, 7, hx("#2f6218"))
 
     # Sweat / effort drops flying off the head.
     for dx, dy, dr, ang in [(330, 190, 17, -2.5), (296, 300, 14, -3.0),
@@ -362,11 +404,13 @@ def draw():
         c.teardrop(dx, dy, dr, ang, hx("#aee6f5"))
         c.ellipse(dx - 4, dy - 4, dr * 0.35, dr * 0.35, hx("#ffffff"))
 
-    # --- Brine splash around the neck ----------------------------------
-    for dx, dy, dr, ang in [(318, 544, 13, -2.7), (706, 544, 13, -0.45)]:
+    # --- Brine splash around the neck: big burst on the left lip, -----
+    # only a dribble on the right, as if it just erupted out.
+    for dx, dy, dr, ang in [(306, 528, 20, -2.7), (344, 568, 14, -2.2),
+                            (706, 552, 10, -0.45)]:
         c.teardrop(dx, dy, dr, ang, hx("#e3ee7a"))
-    for dx, dy, dr in [(292, 502, 8), (732, 502, 8), (352, 566, 7),
-                       (672, 566, 7)]:
+    for dx, dy, dr in [(272, 490, 11), (366, 592, 9), (292, 572, 8),
+                       (730, 518, 6), (672, 574, 6)]:
         c.ellipse(dx, dy, dr, dr, hx("#e3ee7a"))
 
     # --- The lid, popped clean off --------------------------------------
@@ -378,23 +422,26 @@ def draw():
     # Lid side band then top face.
     band = []
     for a in [i * math.tau / 48 for i in range(48)]:
-        x, y = math.cos(a) * 104, math.sin(a) * 40 + 26
+        x, y = math.cos(a) * 104, math.sin(a) * 38 + 12
         band.append((lid_cx + x * math.cos(rot) - y * math.sin(rot),
                      lid_cy + x * math.sin(rot) + y * math.cos(rot)))
     c.polygon(band, hx("#a8231a"))
-    # Ridges around the lid band so it reads as a jar lid, not a frisbee.
+    # Short ridges on the lid band so it reads as a jar lid, not a brush.
     for i in range(13):
         a = math.pi * (0.08 + 0.84 * i / 12)
-        x0, y0 = math.cos(a) * 100, math.sin(a) * 38 + 8
-        x1, y1 = math.cos(a) * 100, math.sin(a) * 38 + 40
+        x0, y0 = math.cos(a) * 100, math.sin(a) * 34 + 6
+        x1, y1 = math.cos(a) * 100, math.sin(a) * 34 + 20
         p0 = (lid_cx + x0 * math.cos(rot) - y0 * math.sin(rot),
               lid_cy + x0 * math.sin(rot) + y0 * math.cos(rot))
         p1 = (lid_cx + x1 * math.cos(rot) - y1 * math.sin(rot),
               lid_cy + x1 * math.sin(rot) + y1 * math.cos(rot))
-        c.thick_line(p0, p1, 7, hx("#7e1a12"))
+        c.thick_line(p0, p1, 6, hx("#7e1a12"))
     c.ellipse(lid_cx, lid_cy, 104, 40, hx("#e0473a"), rot=rot)
-    c.ellipse(lid_cx, lid_cy, 78, 28, hx("#f0665a"), rot=rot)
-    c.ellipse(lid_cx - 34, lid_cy - 12, 30, 10, hx("#ffc4bb"), rot=rot)
+    # Inner rim ring, so the top face reads as a screw lid at thumbnail.
+    c.ellipse(lid_cx, lid_cy, 90, 33, hx("#b02a20"), rot=rot)
+    c.ellipse(lid_cx, lid_cy, 79, 27, hx("#f0665a"), rot=rot)
+    c.ellipse(lid_cx, lid_cy, 60, 19, hx("#e0473a"), rot=rot)
+    c.ellipse(lid_cx - 34, lid_cy - 12, 28, 9, hx("#ffc4bb"), rot=rot)
 
     # Two faint frost sparkles, kept tiny so they never read as symbols.
     for sx, sy, sr in [(150, 170, 7), (906, 700, 7)]:
